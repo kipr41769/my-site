@@ -31,12 +31,12 @@ img {
 
 .intro {
   font-size: 24px;
-  color: #e74c3c;
+  color: #000000;
   font-weight: bold;
 }
 
 .card {
-  background: #c0262a;
+  background: #000000;
   color: white;
   padding: 20px;
   border: 2px solid #ddd;
