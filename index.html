@@ -1,38 +1,73 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мой проект</title>
+  <title>Boulangerie Dupont</title>
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
   <section class="hero">
-    <div class="hero-content">
-      <h1>Название проекта</h1>
-      <p>Коротко о том, что вы предлагаете.</p>
-      <a href="#" class="buy-btn">Купить</a>
-      <a href="#reviews" class="scroll-link">Листать вниз ↓</a>
+    <div class="hero-text">
+      <h1>Boulangerie Dupont</h1>
+      <p>Du pain frais, chaque matin.</p>
+      <a href="#produits" class="buy-btn">Commander</a>
+      <a href="#produits" class="scroll-link">Découvrir ↓</a>
+    </div>
+
+    <model-viewer
+      src="baguette.glb"
+      alt="Baguette en 3D"
+      auto-rotate
+      camera-controls
+      shadow-intensity="1"
+      class="bread-3d">
+    </model-viewer>
+  </section>
+
+  <section class="block" id="produits">
+    <h2>Nos produits</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Baguette tradition</h3>
+        <p>Croustillante, farine locale.</p>
+        <span class="price">1,20 €</span>
+      </div>
+      <div class="card">
+        <h3>Croissant</h3>
+        <p>Pur beurre, feuilleté.</p>
+        <span class="price">1,30 €</span>
+      </div>
+      <div class="card">
+        <h3>Pain de campagne</h3>
+        <p>Levain naturel.</p>
+        <span class="price">3,80 €</span>
+      </div>
     </div>
   </section>
 
-  <section class="about">
-    <h2>О проекте</h2>
-    <p>Здесь расскажите подробнее: что это, для кого и чем хорошо.</p>
+  <section class="block" id="horaires">
+    <h2>Horaires et adresse</h2>
+    <p>Lundi – Samedi : 7h00 – 19h30</p>
+    <p>Dimanche : 7h00 – 13h00</p>
+    <p>12 rue de l'Exemple, 75000 Ville (adresse d'exemple)</p>
   </section>
 
-  <section class="reviews" id="reviews">
-    <h2>Отзывы</h2>
-
+  <section class="block" id="avis">
+    <h2>Avis</h2>
     <form id="review-form">
-      <input type="text" id="name" placeholder="Ваше имя" required>
-      <textarea id="text" placeholder="Ваш отзыв" rows="4" required></textarea>
-      <button type="submit">Отправить отзыв</button>
+      <input type="text" id="name" placeholder="Votre nom" required>
+      <textarea id="text" placeholder="Votre avis" rows="4" required></textarea>
+      <button type="submit">Envoyer</button>
     </form>
-
     <div id="review-list"></div>
   </section>
+
+  <footer>
+    <p>© 2026 Boulangerie Dupont (site de démonstration)</p>
+  </footer>
 
   <script src="script.js"></script>
 </body>
