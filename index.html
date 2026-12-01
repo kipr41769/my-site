@@ -1,32 +1,39 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <h1>Богдан</h1>
-  <p>Я учусь делать сайты</p>
-  <a href="https://developer.mozilla.org">Полезный сайт для разработчиков</a>
 <head>
   <meta charset="UTF-8">
-  <title>Мой первый сайт</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой проект</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<link rel="stylesheet" href="style.css">
 <body>
 
-  <img src="photo.jpg" alt="Моё фото" width="200px" height="200px">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <button id="btn">Нажми меня</button>
-<p id="message">Здесь появится сообщение</p>
-<script src="script.js"></script>
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Название проекта</h1>
+      <p>Коротко о том, что вы предлагаете.</p>
+      <a href="#" class="buy-btn">Купить</a>
+      <a href="#reviews" class="scroll-link">Листать вниз ↓</a>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>О проекте</h2>
+    <p>Здесь расскажите подробнее: что это, для кого и чем хорошо.</p>
+  </section>
+
+  <section class="reviews" id="reviews">
+    <h2>Отзывы</h2>
+
+    <form id="review-form">
+      <input type="text" id="name" placeholder="Ваше имя" required>
+      <textarea id="text" placeholder="Ваш отзыв" rows="4" required></textarea>
+      <button type="submit">Отправить отзыв</button>
+    </form>
+
+    <div id="review-list"></div>
+  </section>
+
+  <script src="script.js"></script>
 </body>
 </html>
-<p class="intro">Это моя первая страница.</p>
-<div class="card">
-  <h2>Мои увлечения</h2>
-  <ul>
-    <li>Музыка</li>
-    <li>Футбол</li>
-  </ul>
-</div>
-<div class="cards">
-  <div class="card">Карточка 1</div>
-  <div class="card">Карточка 2</div>
-  <div class="card">Карточка 3</div>
-</div>

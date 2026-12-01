@@ -1,9 +1,24 @@
-const button = document.querySelector('#btn');
-const message = document.querySelector('#message');
+const form = document.querySelector('#review-form');
+const list = document.querySelector('#review-list');
 
-let count = 0;
+form.addEventListener('submit', function (event) {
+  event.preventDefault();
 
-button.addEventListener('click', function () {
-  count = count + 1;
-  message.textContent = 'Ты нажал кнопку ' + count + ' раз';
+  const name = document.querySelector('#name').value.trim();
+  const text = document.querySelector('#text').value.trim();
+  if (!name || !text) return;
+
+  const review = document.createElement('div');
+  review.className = 'review';
+
+  const title = document.createElement('strong');
+  title.textContent = name;
+
+  const body = document.createElement('p');
+  body.textContent = text;
+
+  review.append(title, body);
+  list.prepend(review);
+
+  form.reset();
 });
