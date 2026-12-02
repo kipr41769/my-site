@@ -1,2 +1,0 @@
-const SUPABASE_URL = 'https://ваш-проект.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_4yM6W7tfXN_aoNT9lmWIiw_wd1JNuMx';
