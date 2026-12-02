@@ -377,6 +377,15 @@ footer {
   }
 }
 
+
+/* ---------- Paiement ---------- */
+.pay-methods { border: 1px solid #5a4a3a; border-radius: 10px; padding: 14px 18px; margin: 18px 0; }
+.pay-methods legend { padding: 0 8px; }
+.pay-option { display: block; padding: 8px 0; cursor: pointer; }
+.pay-option input { margin-right: 8px; accent-color: var(--accent); }
+.pay-logos { display: block; margin: 2px 0 0 26px; font-size: 12px; color: #bbb; }
+button.buy-btn { border: none; cursor: pointer; font-family: inherit; }
+.pay-msg { min-height: 20px; margin: 14px 0 0; font-size: 15px; color: #9fd9a0; }
 </style>
   <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
@@ -439,8 +448,15 @@ footer {
     <ul id="cart-list"></ul>
     <p id="cart-empty">Votre panier est vide.</p>
     <p class="total">Total : <span id="cart-total">0,00</span> €</p>
+    <fieldset class="pay-methods" id="pay-methods">
+      <legend>Mode de paiement</legend>
+      <label class="pay-option"><input type="radio" name="pay" value="shop" checked> Payer en boutique (au retrait)</label>
+      <label class="pay-option"><input type="radio" name="pay" value="card"> Payer par carte en ligne <span class="pay-logos">VISA · Mastercard · Apple Pay · Google Pay</span></label>
+    </fieldset>
     <a href="#" id="order-link" class="buy-btn disabled">Commander par e-mail</a>
-    <p class="note">Retrait en boutique. Le paiement se fait sur place.</p>
+    <button type="button" id="card-pay-btn" class="buy-btn disabled" hidden>Payer par carte</button>
+    <p id="pay-msg" class="pay-msg" role="status"></p>
+    <p class="note" id="pay-note">Retrait en boutique. Le paiement se fait sur place.</p>
   </section>
 
   <section class="block" id="horaires">
@@ -457,16 +473,21 @@ footer {
   <dialog id="login-dialog">
     <button type="button" id="close-login">Fermer</button>
 
-    <h2>Se connecter</h2>
-    <form id="login-form">
+    <h2 id="auth-title">Se connecter</h2>
+    <form id="login-form" novalidate>
       <label for="auth-email">Adresse e-mail <span class="req">*</span></label>
       <input type="email" id="auth-email" placeholder="Votre adresse e-mail" required autocomplete="email">
 
       <label for="auth-password">Mot de passe <span class="req">*</span></label>
       <input type="password" id="auth-password" placeholder="Votre mot de passe (8 caractères min.)" required minlength="8" autocomplete="current-password">
 
+      <div id="confirm-wrap" hidden>
+        <label for="auth-password2">Confirmer le mot de passe <span class="req">*</span></label>
+        <input type="password" id="auth-password2" placeholder="Répétez le mot de passe" autocomplete="new-password">
+      </div>
+
       <p class="hint"><span class="req">*</span> Champs obligatoires</p>
-      <button type="submit" class="outline-btn">Se connecter</button>
+      <button type="submit" class="outline-btn" id="submit-btn">Se connecter</button>
     </form>
 
     <p id="login-msg"></p>
@@ -476,8 +497,8 @@ footer {
     </div>
 
     <div class="new-client">
-      <h2>Nouveau client ?</h2>
-      <p>Pas encore de compte ? Saisissez votre adresse e-mail et un mot de passe ci-dessus, puis cliquez sur le bouton ci-dessous.</p>
+      <h2 id="switch-title">Nouveau client ?</h2>
+      <p id="switch-text">Créez un compte pour suivre vos commandes.</p>
       <button type="button" id="signup-btn" class="outline-btn">Créer un compte</button>
     </div>
   </dialog>
@@ -485,6 +506,8 @@ footer {
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 const SHOP_EMAIL = "contact@exemple.fr"; // замените на почту магазина
+// Ссылка оплаты Stripe (Payment Link). Пока пусто — работает демо-режим без реальных платежей.
+const STRIPE_PAYMENT_LINK = "";
 
 const cart = [];
 const cartList = document.querySelector("#cart-list");
@@ -492,6 +515,13 @@ const cartTotal = document.querySelector("#cart-total");
 const cartCount = document.querySelector("#cart-count");
 const cartEmpty = document.querySelector("#cart-empty");
 const orderLink = document.querySelector("#order-link");
+const cardBtn = document.querySelector("#card-pay-btn");
+const payMsg = document.querySelector("#pay-msg");
+const payNote = document.querySelector("#pay-note");
+
+function payMethod() {
+  return document.querySelector('input[name="pay"]:checked').value;
+}
 
 function formatPrice(value) {
   return value.toFixed(2).replace(".", ",");
@@ -524,11 +554,20 @@ function renderCart() {
   cartCount.textContent = cart.length;
   cartEmpty.style.display = cart.length ? "none" : "block";
 
+  const card = payMethod() === "card";
+  orderLink.hidden = card;
+  cardBtn.hidden = !card;
+  payNote.textContent = card
+    ? "Paiement sécurisé par carte. Retrait en boutique."
+    : "Retrait en boutique. Le paiement se fait sur place.";
+
   if (cart.length === 0) {
     orderLink.href = "#";
     orderLink.classList.add("disabled");
+    cardBtn.classList.add("disabled");
     return;
   }
+  cardBtn.classList.remove("disabled");
 
   const lines = cart.map(function (item) {
     return "- " + item.name + " (" + formatPrice(item.price) + " €)";
@@ -554,6 +593,21 @@ document.querySelectorAll(".add-btn").forEach(function (button) {
     });
     renderCart();
   });
+});
+
+document.querySelectorAll('input[name="pay"]').forEach(function (r) {
+  r.addEventListener("change", function () { payMsg.textContent = ""; renderCart(); });
+});
+
+cardBtn.addEventListener("click", function () {
+  if (cart.length === 0) return;
+  if (STRIPE_PAYMENT_LINK) {
+    window.location.href = STRIPE_PAYMENT_LINK;
+    return;
+  }
+  payMsg.style.color = "#9fd9a0";
+  payMsg.textContent = "Mode démonstration : aucun paiement réel n'est effectué. " +
+    "Sur le site final, ce bouton ouvre la page de paiement sécurisée Stripe.";
 });
 
 renderCart();
@@ -589,9 +643,13 @@ renderCart();
   function errorText(error) {
     const t = (error.message || "").toLowerCase();
     if (t.includes("invalid login")) return "E-mail ou mot de passe incorrect.";
-    if (t.includes("already registered")) return "Adresse déjà utilisée.";
+    if (t.includes("already registered") || t.includes("already been registered")) return "Cette adresse est déjà utilisée.";
     if (t.includes("not confirmed")) return "Confirmez d'abord votre e-mail.";
-    if (t.includes("rate limit")) return "Trop de tentatives, réessayez plus tard.";
+    if (t.includes("rate limit")) return "Trop d'e-mails envoyés pour le moment. Réessayez dans une heure ou utilisez Google.";
+    if (t.includes("password") && t.includes("characters")) return "Mot de passe trop court (8 caractères minimum).";
+    if (t.includes("password") && (t.includes("weak") || t.includes("easy to guess"))) return "Mot de passe trop faible : ajoutez des chiffres ou des lettres différentes.";
+    if (t.includes("invalid") && t.includes("email")) return "Adresse e-mail invalide.";
+    if (t.includes("signups not allowed") || t.includes("signup is disabled")) return "Les inscriptions sont désactivées.";
     return "Erreur : " + (error.message || "inconnue");
   }
 
@@ -604,7 +662,6 @@ renderCart();
   }
 
   openBtn.addEventListener("click", function () {
-    msg.textContent = problem;
     dialog.showModal();
   });
 
@@ -612,54 +669,90 @@ renderCart();
     dialog.close();
   });
 
+  const titleEl = document.querySelector("#auth-title");
+  const submitBtn = document.querySelector("#submit-btn");
+  const confirmWrap = document.querySelector("#confirm-wrap");
+  const password2 = document.querySelector("#auth-password2");
+  const switchTitle = document.querySelector("#switch-title");
+  const switchText = document.querySelector("#switch-text");
+  let mode = "login";
+
+  function setMode(m) {
+    mode = m;
+    const signup = m === "signup";
+    titleEl.textContent = signup ? "Créer un compte" : "Se connecter";
+    submitBtn.textContent = signup ? "Créer mon compte" : "Se connecter";
+    confirmWrap.hidden = !signup;
+    passwordInput.autocomplete = signup ? "new-password" : "current-password";
+    switchTitle.textContent = signup ? "Déjà client ?" : "Nouveau client ?";
+    switchText.textContent = signup
+      ? "Vous avez déjà un compte ? Connectez-vous."
+      : "Créez un compte pour suivre vos commandes.";
+    signupBtn.textContent = signup ? "Se connecter" : "Créer un compte";
+    msg.style.color = "";
+    msg.textContent = problem;
+  }
+
+  function fail(text) {
+    msg.style.color = "#a33";
+    msg.textContent = text;
+  }
+  function ok(text) {
+    msg.style.color = "#2a7a3b";
+    msg.textContent = text;
+  }
+
+  signupBtn.addEventListener("click", function () {
+    setMode(mode === "login" ? "signup" : "login");
+  });
+
+  openBtn.addEventListener("click", function () {
+    setMode("login");
+  });
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (!sb) return;
-    msg.textContent = "Connexion…";
-    let result;
-    try {
-      result = await sb.auth.signInWithPassword({
-        email: emailInput.value.trim(),
-        password: passwordInput.value
-      });
-    } catch (e) {
-      msg.textContent = "Erreur réseau : " + (e && e.message ? e.message : e);
-      return;
-    }
-    if (result.error) {
-      msg.textContent = errorText(result.error);
-      return;
-    }
-    form.reset();
-    msg.textContent = "";
-    dialog.close();
-  });
 
-  signupBtn.addEventListener("click", async function () {
-    if (!sb) return;
-    if (!form.reportValidity()) return;
-    msg.textContent = "Création du compte…";
-    let result;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || email.indexOf("@") < 1) { fail("Saisissez une adresse e-mail valide."); return; }
+    if (password.length < 8) { fail("Le mot de passe doit contenir au moins 8 caractères."); return; }
+    if (mode === "signup" && password !== password2.value) { fail("Les deux mots de passe ne sont pas identiques."); return; }
+
+    submitBtn.disabled = true;
+    ok(mode === "signup" ? "Création du compte…" : "Connexion…");
     try {
-      result = await sb.auth.signUp({
-        email: emailInput.value.trim(),
-        password: passwordInput.value,
-        options: { emailRedirectTo: window.location.origin + window.location.pathname }
-      });
+      if (mode === "signup") {
+        const result = await sb.auth.signUp({
+          email: email,
+          password: password,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (result.error) { fail(errorText(result.error)); return; }
+        const user = result.data.user;
+        if (user && user.identities && user.identities.length === 0) {
+          fail("Cette adresse est déjà utilisée. Connectez-vous ou utilisez Google.");
+          return;
+        }
+        form.reset();
+        if (result.data.session) {
+          msg.textContent = "";
+          dialog.close();
+        } else {
+          ok("Compte créé. Un e-mail de confirmation vous a été envoyé : cliquez sur le lien, puis connectez-vous. (Vérifiez aussi les spams.)");
+        }
+      } else {
+        const result = await sb.auth.signInWithPassword({ email: email, password: password });
+        if (result.error) { fail(errorText(result.error)); return; }
+        form.reset();
+        msg.textContent = "";
+        dialog.close();
+      }
     } catch (e) {
-      msg.textContent = "Erreur réseau : " + (e && e.message ? e.message : e);
-      return;
-    }
-    if (result.error) {
-      msg.textContent = errorText(result.error);
-      return;
-    }
-    form.reset();
-    if (result.data.session) {
-      msg.textContent = "";
-      dialog.close();
-    } else {
-      msg.textContent = "Compte créé. Vérifiez votre e-mail pour confirmer.";
+      fail("Erreur réseau : " + (e && e.message ? e.message : e));
+    } finally {
+      submitBtn.disabled = false;
     }
   });
 
