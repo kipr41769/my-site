@@ -13,7 +13,9 @@
     <strong>Boulangerie Dupont</strong>
     <div class="topbar-actions">
       <a href="#panier" class="top-btn">Panier (<span id="cart-count">0</span>)</a>
+      <span id="user-email" class="user-email" hidden></span>
       <button type="button" class="top-btn" id="open-login">Mon compte</button>
+      <button type="button" class="top-btn" id="logout-btn" hidden>Se déconnecter</button>
     </div>
   </header>
 
@@ -67,6 +69,32 @@
     <a href="#" id="order-link" class="buy-btn disabled">Commander par e-mail</a>
     <p class="note">Retrait en boutique. Le paiement se fait sur place.</p>
   </section>
+
+  <section class="block" id="horaires">
+    <h2>Horaires et adresse</h2>
+    <p>Lundi – Samedi : 7h00 – 19h30</p>
+    <p>Dimanche : 7h00 – 13h00</p>
+    <p>12 rue de l'Exemple, 75000 Ville (adresse d'exemple)</p>
+  </section>
+
+  <footer>
+    <p>© 2026 Boulangerie Dupont (site de démonstration)</p>
+  </footer>
+
+  <dialog id="login-dialog">
+    <h2>Mon compte</h2>
+    <form id="login-form">
+      <input type="email" id="auth-email" placeholder="Adresse e-mail" required autocomplete="email">
+      <input type="password" id="auth-password" placeholder="Mot de passe (8 caractères min.)" required minlength="8" autocomplete="current-password">
+      <button type="submit">Se connecter</button>
+      <button type="button" id="signup-btn" class="link-btn">Créer un compte</button>
+    </form>
+    <p id="login-msg" class="note"></p>
+    <button type="button" id="close-login" class="link-btn">Fermer</button>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
-<script src="auth.js"></script>
+  <script src="script.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
