@@ -1,5 +1,5 @@
 (function () {
-  const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+  const SUPABASE_URL = "https://npttcxqegsntozyliqqp.supabase.co";
   const SUPABASE_KEY = "sb_publishable_4yM6W7tfXN_aoNT9lmWIiw_wd1JNuMx";
 
   const dialog = document.querySelector("#login-dialog");
