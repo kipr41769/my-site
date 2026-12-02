@@ -620,7 +620,16 @@ cardBtn.addEventListener("click", async function () {
     });
     const url = result.data && result.data.url;
     if (result.error || !url) {
-      throw new Error((result.data && result.data.error) || (result.error && result.error.message) || "réponse vide");
+      let detail = (result.error && result.error.message) || "réponse vide";
+      try {
+        const ctx = result.error && result.error.context;
+        if (ctx && ctx.status) {
+          let body = "";
+          try { body = JSON.stringify(await ctx.clone().json()); } catch (_) { body = await ctx.text(); }
+          detail = "HTTP " + ctx.status + " " + body;
+        }
+      } catch (_) {}
+      throw new Error(detail);
     }
     window.location.href = url;
   } catch (e) {
