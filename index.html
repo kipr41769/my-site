@@ -93,10 +93,77 @@
     </form>
     <p id="login-msg" class="note"></p>
     <button type="button" id="close-login" class="link-btn">Fermer</button>
-  </dialog>
+  <dialog id="login-dialog">
+  <style>
+    #login-dialog {
+      width: min(400px, 100%);
+      height: 100%;
+      max-height: 100%;
+      margin: 0 0 0 auto;
+      padding: 56px 28px 28px;
+      box-sizing: border-box;
+      border: none;
+      border-radius: 0;
+      background: #2a2119;
+      color: #f5ece0;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.5);
+    }
+    #login-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    #login-dialog h2 { margin: 0 0 24px; font-size: 28px; }
+    #login-form { display: flex; flex-direction: column; gap: 14px; }
+    #login-form input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #4a3b2e;
+      background: #1a1410;
+      color: #f5ece0;
+    }
+    #login-form input:focus { outline: 2px solid #e0902f; }
+    #login-form button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #e0902f;
+      color: #fff;
+      cursor: pointer;
+    }
+    #signup-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #e0902f;
+      background: transparent;
+      color: #e0902f;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    #login-msg { min-height: 20px; margin-top: 16px; font-size: 14px; color: #ddd; }
+    #close-login {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: #e0902f;
+      cursor: pointer;
+      font-size: 15px;
+      text-decoration: underline;
+    }
+  </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js"></script>
-  <script src="auth.js"></script>
-</body>
-</html>
+  <h2>Mon compte</h2>
+  <form id="login-form">
+    <input type="email" id="auth-email" placeholder="Adresse e-mail" required autocomplete="email">
+    <input type="password" id="auth-password" placeholder="Mot de passe (8 caractères min.)" required minlength="8" autocomplete="current-password">
+    <button type="submit">Se connecter</button>
+    <button type="button" id="signup-btn">Créer un compte</button>
+  </form>
+  <p id="login-msg"></p>
+  <button type="button" id="close-login">Fermer</button>
+</dialog>
