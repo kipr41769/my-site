@@ -599,16 +599,41 @@ document.querySelectorAll('input[name="pay"]').forEach(function (r) {
   r.addEventListener("change", function () { payMsg.textContent = ""; renderCart(); });
 });
 
-cardBtn.addEventListener("click", function () {
+cardBtn.addEventListener("click", async function () {
   if (cart.length === 0) return;
   if (STRIPE_PAYMENT_LINK) {
     window.location.href = STRIPE_PAYMENT_LINK;
     return;
   }
-  payMsg.style.color = "#9fd9a0";
-  payMsg.textContent = "Mode démonstration : aucun paiement réel n'est effectué. " +
-    "Sur le site final, ce bouton ouvre la page de paiement sécurisée Stripe.";
+  const client = window.siteSupabase;
+  payMsg.style.color = "#ddd";
+  if (!client) {
+    payMsg.style.color = "#f0a0a0";
+    payMsg.textContent = "Paiement indisponible pour le moment.";
+    return;
+  }
+  cardBtn.disabled = true;
+  payMsg.textContent = "Redirection vers le paiement sécurisé…";
+  try {
+    const result = await client.functions.invoke("create-checkout", {
+      body: { items: cart.map(function (item) { return item.name; }) }
+    });
+    const url = result.data && result.data.url;
+    if (result.error || !url) {
+      throw new Error((result.data && result.data.error) || (result.error && result.error.message) || "réponse vide");
+    }
+    window.location.href = url;
+  } catch (e) {
+    payMsg.style.color = "#f0a0a0";
+    payMsg.textContent = "Paiement impossible : " + (e && e.message ? e.message : e);
+    cardBtn.disabled = false;
+  }
 });
+
+if (new URLSearchParams(window.location.search).get("paid") === "1") {
+  payMsg.style.color = "#9fd9a0";
+  payMsg.textContent = "Merci ! Votre paiement a bien été reçu. À bientôt en boutique.";
+}
 
 renderCart();
 
@@ -638,6 +663,7 @@ renderCart();
     problem = "Bibliothèque Supabase non chargée.";
   } else {
     sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.siteSupabase = sb;
   }
 
   function errorText(error) {
