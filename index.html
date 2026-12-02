@@ -325,6 +325,10 @@ footer {
   color: #a33;
 }
 
+#login-dialog .google-block {
+  margin-top: 28px;
+}
+
 #login-dialog .new-client {
   margin-top: 36px;
 }
@@ -467,6 +471,10 @@ footer {
 
     <p id="login-msg"></p>
 
+    <div class="google-block">
+      <button type="button" id="google-btn" class="outline-btn">Continuer avec Google</button>
+    </div>
+
     <div class="new-client">
       <h2>Nouveau client ?</h2>
       <p>Pas encore de compte ? Saisissez votre adresse e-mail et un mot de passe ci-dessus, puis cliquez sur le bouton ci-dessous.</p>
@@ -567,6 +575,7 @@ renderCart();
   const signupBtn = document.querySelector("#signup-btn");
   const logoutBtn = document.querySelector("#logout-btn");
   const userEmail = document.querySelector("#user-email");
+  const googleBtn = document.querySelector("#google-btn");
 
   let sb = null;
   let problem = "";
@@ -583,7 +592,7 @@ renderCart();
     if (t.includes("already registered")) return "Adresse déjà utilisée.";
     if (t.includes("not confirmed")) return "Confirmez d'abord votre e-mail.";
     if (t.includes("rate limit")) return "Trop de tentatives, réessayez plus tard.";
-    return "Une erreur est survenue. Réessayez.";
+    return "Erreur : " + (error.message || "inconnue");
   }
 
   function updateUI(session) {
@@ -607,10 +616,16 @@ renderCart();
     event.preventDefault();
     if (!sb) return;
     msg.textContent = "Connexion…";
-    const result = await sb.auth.signInWithPassword({
-      email: emailInput.value.trim(),
-      password: passwordInput.value
-    });
+    let result;
+    try {
+      result = await sb.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+      });
+    } catch (e) {
+      msg.textContent = "Erreur réseau : " + (e && e.message ? e.message : e);
+      return;
+    }
     if (result.error) {
       msg.textContent = errorText(result.error);
       return;
@@ -624,11 +639,17 @@ renderCart();
     if (!sb) return;
     if (!form.reportValidity()) return;
     msg.textContent = "Création du compte…";
-    const result = await sb.auth.signUp({
-      email: emailInput.value.trim(),
-      password: passwordInput.value,
-      options: { emailRedirectTo: window.location.origin }
-    });
+    let result;
+    try {
+      result = await sb.auth.signUp({
+        email: emailInput.value.trim(),
+        password: passwordInput.value,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+    } catch (e) {
+      msg.textContent = "Erreur réseau : " + (e && e.message ? e.message : e);
+      return;
+    }
     if (result.error) {
       msg.textContent = errorText(result.error);
       return;
@@ -639,6 +660,22 @@ renderCart();
       dialog.close();
     } else {
       msg.textContent = "Compte créé. Vérifiez votre e-mail pour confirmer.";
+    }
+  });
+
+  googleBtn.addEventListener("click", async function () {
+    if (!sb) return;
+    msg.textContent = "Redirection vers Google…";
+    try {
+      const result = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (result.error) {
+        msg.textContent = "Erreur : " + result.error.message;
+      }
+    } catch (e) {
+      msg.textContent = "Erreur réseau : " + (e && e.message ? e.message : e);
     }
   });
 
