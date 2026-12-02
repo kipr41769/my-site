@@ -21,6 +21,8 @@ body {
   display: none !important;
 }
 
+/* ---------- Верхняя панель ---------- */
+
 .topbar {
   position: fixed;
   top: 0;
@@ -55,6 +57,8 @@ body {
   font-size: 14px;
   color: #ddd;
 }
+
+/* ---------- Главный экран ---------- */
 
 .hero {
   min-height: 100vh;
@@ -114,6 +118,8 @@ body {
   color: #ddd;
   text-decoration: none;
 }
+
+/* ---------- Блоки страницы ---------- */
 
 .block {
   max-width: 900px;
@@ -193,20 +199,32 @@ body {
   text-decoration: underline;
 }
 
-/* ---------- Панель входа справа ---------- */
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #999;
+}
+
+/* ---------- Панель входа справа (светлая) ---------- */
 
 #login-dialog {
-  width: min(400px, 100%);
+  --l-bg: #ffffff;
+  --l-text: #1a1410;
+  --l-line: #e8e4de;
+  --l-gold: #c9962b;
+  width: min(440px, 100%);
   height: 100%;
   max-height: 100%;
   margin: 0 0 0 auto;
-  padding: 40px 28px;
+  padding: 64px 32px 32px;
   box-sizing: border-box;
+  overflow-y: auto;
   border: none;
   border-radius: 0;
-  background: var(--card);
-  color: var(--text);
-  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.5);
+  background: var(--l-bg);
+  color: var(--l-text);
+  font-family: Arial, sans-serif;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.4);
 }
 
 #login-dialog[open] {
@@ -214,70 +232,115 @@ body {
 }
 
 @keyframes slide-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
 
+#login-dialog::backdrop {
   background: rgba(0, 0, 0, 0.6);
 }
 
 #login-dialog h2 {
   margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--l-line);
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: normal;
+  text-align: left;
+}
+
+#login-dialog label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+#login-dialog .req {
+  color: var(--l-gold);
 }
 
 #login-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
 #login-form input {
-  padding: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  margin-bottom: 20px;
   font-size: 16px;
-  border-radius: 8px;
-  border: 1px solid #4a3b2e;
-  background: var(--bg);
-  color: var(--text);
+  border: 1px solid var(--l-text);
+  border-radius: 0;
+  background: var(--l-bg);
+  color: var(--l-text);
+}
+
+#login-form input::placeholder {
+  color: #c9b99a;
 }
 
 #login-form input:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--l-gold);
+  outline-offset: 1px;
 }
 
-#login-form button[type="submit"] {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 14px;
-  font-size: 18px;
-  border-radius: 8px;
+#login-dialog .hint {
+  margin: 0 0 24px;
+  font-size: 14px;
+}
+
+#login-dialog .outline-btn {
+  align-self: flex-start;
+  padding: 13px 26px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--l-gold);
+  border-radius: 0;
+  background: transparent;
+  color: var(--l-text);
   cursor: pointer;
 }
 
-#login-form button[type="submit"]:hover {
-  background: var(--accent-dark);
+#login-dialog .outline-btn:hover {
+  background: var(--l-gold);
+  color: #fff;
 }
 
 #login-msg {
   min-height: 20px;
-  margin-top: 16px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: #a33;
+}
+
+#login-dialog .new-client {
+  margin-top: 36px;
+}
+
+#login-dialog .new-client p {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 #close-login {
   position: absolute;
-  top: 16px;
-  right: 20px;
+  top: 18px;
+  right: 22px;
+  background: none;
+  border: none;
+  color: var(--l-text);
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
 }
 
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #999;
-}
+/* ---------- Телефон ---------- */
 
 @media (max-width: 700px) {
   .hero {
@@ -291,5 +354,14 @@ footer {
   .bread-3d {
     width: 100%;
     height: 320px;
+  }
+  .topbar {
+    padding: 10px 12px;
+  }
+  .topbar strong {
+    font-size: 14px;
+  }
+  .user-email {
+    display: none;
   }
 }

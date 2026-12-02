@@ -1,4 +1,5 @@
 (function () {
+  // Адрес проекта и ПУБЛИЧНЫЙ ключ. Секретные ключи сюда класть нельзя.
   const SUPABASE_URL = "https://npttcxqegsntozyliqqp.supabase.co";
   const SUPABASE_KEY = "sb_publishable_4yM6W7tfXN_aoNT9lmWIiw_wd1JNuMx";
 
@@ -18,8 +19,6 @@
 
   if (typeof supabase === "undefined") {
     problem = "Bibliothèque Supabase non chargée.";
-  } else if (SUPABASE_URL.includes("YOUR-PROJECT")) {
-    problem = "Adresse du projet non renseignée dans auth.js.";
   } else {
     sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
@@ -29,6 +28,7 @@
     if (t.includes("invalid login")) return "E-mail ou mot de passe incorrect.";
     if (t.includes("already registered")) return "Adresse déjà utilisée.";
     if (t.includes("not confirmed")) return "Confirmez d'abord votre e-mail.";
+    if (t.includes("rate limit")) return "Trop de tentatives, réessayez plus tard.";
     return "Une erreur est survenue. Réessayez.";
   }
 
@@ -62,6 +62,7 @@
       return;
     }
     form.reset();
+    msg.textContent = "";
     dialog.close();
   });
 
@@ -80,6 +81,7 @@
     }
     form.reset();
     if (result.data.session) {
+      msg.textContent = "";
       dialog.close();
     } else {
       msg.textContent = "Compte créé. Vérifiez votre e-mail pour confirmer.";

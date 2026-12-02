@@ -1,4 +1,4 @@
-const SHOP_EMAIL = "contact@exemple.fr";
+const SHOP_EMAIL = "contact@exemple.fr"; // замените на почту магазина
 
 const cart = [];
 const cartList = document.querySelector("#cart-list");
